@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated VibeSnap user profile metadata.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "createdAt", "updatedAt"]
+    },
+    "Friend": {
+      "title": "Friend",
+      "description": "Friend profile shown in VibeSnap chats, stories, and map zones.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "currentMood": { "type": "string", "enum": ["HYPE", "CHILL", "LATE_NIGHT", "STUDY", "DESI_SWAG"] },
+        "lastActiveLabel": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "handle", "initials", "currentMood", "lastActiveLabel", "createdAt"]
+    },
+    "Squad": {
+      "title": "Squad",
+      "description": "Small group streak tracker with daily check-ins and weekly streak freeze.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "memberIds": { "type": "array", "maxItems": 12 },
+        "snappedTodayMemberIds": { "type": "array", "maxItems": 12 },
+        "streakDays": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "streakExpiresAtMillis": { "type": "integer", "minimum": 0 },
+        "freezesRemaining": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "freezeActiveUntilMillis": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "memberIds",
+        "snappedTodayMemberIds",
+        "streakDays",
+        "streakExpiresAtMillis",
+        "freezesRemaining",
+        "freezeActiveUntilMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SnapMessage": {
+      "title": "SnapMessage",
+      "description": "Disappearing photo, video, voice moment, or system message.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["PHOTO", "VIDEO", "VOICE", "SYSTEM"] },
+        "mediaKey": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "localAudioPath": { "type": "string", "maxLength": 512 },
+        "localImageUri": { "type": "string", "maxLength": 512 },
+        "voiceDurationSec": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "caption": { "type": "string", "maxLength": 500 },
+        "mood": { "type": "string", "enum": ["HYPE", "CHILL", "LATE_NIGHT", "STUDY", "DESI_SWAG"] },
+        "opened": { "type": "boolean" },
+        "autoDeleted": { "type": "boolean" },
+        "realMoment": { "type": "boolean" },
+        "createdAtMillis": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "conversationId",
+        "senderId",
+        "type",
+        "mediaKey",
+        "voiceDurationSec",
+        "caption",
+        "mood",
+        "opened",
+        "autoDeleted",
+        "realMoment",
+        "createdAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24-hour story entry.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "mediaKey": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "localImageUri": { "type": "string", "maxLength": 512 },
+        "caption": { "type": "string", "maxLength": 500 },
+        "mood": { "type": "string", "enum": ["HYPE", "CHILL", "LATE_NIGHT", "STUDY", "DESI_SWAG"] },
+        "createdAtMillis": { "type": "integer", "minimum": 0 },
+        "expiresAtMillis": { "type": "integer", "minimum": 0 },
+        "viewed": { "type": "boolean" },
+        "realMoment": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId",
+        "mediaKey",
+        "caption",
+        "mood",
+        "createdAtMillis",
+        "expiresAtMillis",
+        "viewed",
+        "realMoment",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimeCapsule": {
+      "title": "TimeCapsule",
+      "description": "Locked snap that unlocks at a chosen future time.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mediaKey": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "localImageUri": { "type": "string", "maxLength": 512 },
+        "mood": { "type": "string", "enum": ["HYPE", "CHILL", "LATE_NIGHT", "STUDY", "DESI_SWAG"] },
+        "createdAtMillis": { "type": "integer", "minimum": 0 },
+        "unlockAtMillis": { "type": "integer", "minimum": 0 },
+        "unlocked": { "type": "boolean" },
+        "recipientSummary": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId",
+        "title",
+        "mediaKey",
+        "mood",
+        "createdAtMillis",
+        "unlockAtMillis",
+        "unlocked",
+        "recipientSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VibeZone": {
+      "title": "VibeZone",
+      "description": "Approximate privacy-first hangout zone.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "zoneType": { "type": "string", "enum": ["COFFEE", "PARK", "STUDY", "CHAI", "DRIVE"] },
+        "normX": { "type": "number", "minimum": 0, "maximum": 1 },
+        "normY": { "type": "number", "minimum": 0, "maximum": 1 },
+        "radiusFactor": { "type": "number", "minimum": 0.05, "maximum": 1 },
+        "activeMood": { "type": "string", "enum": ["HYPE", "CHILL", "LATE_NIGHT", "STUDY", "DESI_SWAG"] },
+        "friendIds": { "type": "array", "maxItems": 50 },
+        "expiresAtMillis": { "type": "integer", "minimum": 0 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "label",
+        "zoneType",
+        "normX",
+        "normY",
+        "radiusFactor",
+        "activeMood",
+        "friendIds",
+        "expiresAtMillis",
+        "subtitle",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user VibeSnap mood and privacy settings.",
+      "type": "object",
+      "properties": {
+        "activeMood": { "type": "string", "enum": ["HYPE", "CHILL", "LATE_NIGHT", "STUDY", "DESI_SWAG"] },
+        "ghostMode": { "type": "boolean" },
+        "blurShieldAlwaysOn": { "type": "boolean" },
+        "autoExpireZone": { "type": "boolean" },
+        "realMomentAlerts": { "type": "boolean" },
+        "myZoneId": { "type": "string", "maxLength": 80 },
+        "realMomentCompletedToday": { "type": "boolean" },
+        "promptIndex": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "activeMood",
+        "ghostMode",
+        "blurShieldAlwaysOn",
+        "autoExpireZone",
+        "realMomentAlerts",
+        "realMomentCompletedToday",
+        "promptIndex",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's profile document."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": { "$ref": "#/entities/Friend" },
+      "description": "User's VibeSnap friends list."
+    },
+    "/users/{userId}/squads/{squadId}": {
+      "schema": { "$ref": "#/entities/Squad" },
+      "description": "User's Squad Streak groups."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SnapMessage" },
+      "description": "User's disappearing snap and voice messages."
+    },
+    "/users/{userId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "User's 24-hour story feed items."
+    },
+    "/users/{userId}/capsules/{capsuleId}": {
+      "schema": { "$ref": "#/entities/TimeCapsule" },
+      "description": "User's Time-Capsule posts."
+    },
+    "/users/{userId}/zones/{zoneId}": {
+      "schema": { "$ref": "#/entities/VibeZone" },
+      "description": "User's approximate Vibe Map hangout zones."
+    },
+    "/users/{userId}/prefs/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User's mood theme and privacy preferences (doc id: settings)."
+    }
+  }
+}

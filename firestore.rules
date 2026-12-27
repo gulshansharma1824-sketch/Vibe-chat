@@ -1,0 +1,314 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMood(m) {
+      return m in ['HYPE', 'CHILL', 'LATE_NIGHT', 'STUDY', 'DESI_SWAG'];
+    }
+
+    function isValidSnapType(t) {
+      return t in ['PHOTO', 'VIDEO', 'VOICE', 'SYSTEM'];
+    }
+
+    function isValidZoneType(z) {
+      return z in ['COFFEE', 'PARK', 'STUDY', 'CHAI', 'DRIVE'];
+    }
+
+    function isValidTimestamp(t) {
+      return t is timestamp && t <= request.time;
+    }
+
+    function isOptionalBoundedString(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidMillis(v) {
+      return v is int && v >= 0 && v <= 4102444800000;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && isOptionalBoundedString(data, 'email', 160)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFriend(data) {
+      return data.keys().hasAll(['displayName', 'handle', 'initials', 'currentMood', 'lastActiveLabel', 'createdAt'])
+        && data.keys().hasOnly(['displayName', 'handle', 'initials', 'currentMood', 'lastActiveLabel', 'createdAt'])
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 60
+        && data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4
+        && isValidMood(data.currentMood)
+        && data.lastActiveLabel is string && data.lastActiveLabel.size() <= 40
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSquad(data) {
+      return data.keys().hasAll([
+          'name', 'memberIds', 'snappedTodayMemberIds', 'streakDays',
+          'streakExpiresAtMillis', 'freezesRemaining', 'freezeActiveUntilMillis',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'memberIds', 'snappedTodayMemberIds', 'streakDays',
+          'streakExpiresAtMillis', 'freezesRemaining', 'freezeActiveUntilMillis',
+          'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.memberIds is list && data.memberIds.size() >= 1 && data.memberIds.size() <= 12
+        && data.snappedTodayMemberIds is list && data.snappedTodayMemberIds.size() <= 12
+        && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 100000
+        && isValidMillis(data.streakExpiresAtMillis)
+        && data.freezesRemaining is int && data.freezesRemaining >= 0 && data.freezesRemaining <= 10
+        && isValidMillis(data.freezeActiveUntilMillis)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+          'conversationId', 'senderId', 'type', 'mediaKey', 'voiceDurationSec',
+          'caption', 'mood', 'opened', 'autoDeleted', 'realMoment',
+          'createdAtMillis', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'conversationId', 'senderId', 'type', 'mediaKey', 'localAudioPath',
+          'localImageUri', 'voiceDurationSec', 'caption', 'mood', 'opened',
+          'autoDeleted', 'realMoment', 'createdAtMillis', 'createdAt', 'updatedAt'
+        ])
+        && data.conversationId is string && data.conversationId.size() >= 1 && data.conversationId.size() <= 100
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128
+        && isValidSnapType(data.type)
+        && data.mediaKey is string && data.mediaKey.size() >= 1 && data.mediaKey.size() <= 80
+        && isOptionalBoundedString(data, 'localAudioPath', 512)
+        && isOptionalBoundedString(data, 'localImageUri', 512)
+        && data.voiceDurationSec is int && data.voiceDurationSec >= 0 && data.voiceDurationSec <= 120
+        && data.caption is string && data.caption.size() <= 500
+        && isValidMood(data.mood)
+        && data.opened is bool
+        && data.autoDeleted is bool
+        && data.realMoment is bool
+        && isValidMillis(data.createdAtMillis)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStory(data) {
+      return data.keys().hasAll([
+          'authorId', 'mediaKey', 'caption', 'mood', 'createdAtMillis',
+          'expiresAtMillis', 'viewed', 'realMoment', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'mediaKey', 'localImageUri', 'caption', 'mood',
+          'createdAtMillis', 'expiresAtMillis', 'viewed', 'realMoment',
+          'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.mediaKey is string && data.mediaKey.size() >= 1 && data.mediaKey.size() <= 80
+        && isOptionalBoundedString(data, 'localImageUri', 512)
+        && data.caption is string && data.caption.size() <= 500
+        && isValidMood(data.mood)
+        && isValidMillis(data.createdAtMillis)
+        && isValidMillis(data.expiresAtMillis)
+        && data.viewed is bool
+        && data.realMoment is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCapsule(data) {
+      return data.keys().hasAll([
+          'authorId', 'title', 'mediaKey', 'mood', 'createdAtMillis',
+          'unlockAtMillis', 'unlocked', 'recipientSummary', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorId', 'title', 'mediaKey', 'localImageUri', 'mood',
+          'createdAtMillis', 'unlockAtMillis', 'unlocked', 'recipientSummary',
+          'createdAt', 'updatedAt'
+        ])
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.mediaKey is string && data.mediaKey.size() >= 1 && data.mediaKey.size() <= 80
+        && isOptionalBoundedString(data, 'localImageUri', 512)
+        && isValidMood(data.mood)
+        && isValidMillis(data.createdAtMillis)
+        && isValidMillis(data.unlockAtMillis)
+        && data.unlocked is bool
+        && data.recipientSummary is string && data.recipientSummary.size() <= 120
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidZone(data) {
+      return data.keys().hasAll([
+          'label', 'zoneType', 'normX', 'normY', 'radiusFactor',
+          'activeMood', 'friendIds', 'expiresAtMillis', 'subtitle', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'label', 'zoneType', 'normX', 'normY', 'radiusFactor',
+          'activeMood', 'friendIds', 'expiresAtMillis', 'subtitle', 'updatedAt'
+        ])
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && isValidZoneType(data.zoneType)
+        && data.normX is number && data.normX >= 0 && data.normX <= 1
+        && data.normY is number && data.normY >= 0 && data.normY <= 1
+        && data.radiusFactor is number && data.radiusFactor >= 0.05 && data.radiusFactor <= 1
+        && isValidMood(data.activeMood)
+        && data.friendIds is list && data.friendIds.size() <= 50
+        && isValidMillis(data.expiresAtMillis)
+        && data.subtitle is string && data.subtitle.size() <= 200
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPreferences(data) {
+      return data.keys().hasAll([
+          'activeMood', 'ghostMode', 'blurShieldAlwaysOn', 'autoExpireZone',
+          'realMomentAlerts', 'realMomentCompletedToday', 'promptIndex', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'activeMood', 'ghostMode', 'blurShieldAlwaysOn', 'autoExpireZone',
+          'realMomentAlerts', 'myZoneId', 'realMomentCompletedToday',
+          'promptIndex', 'updatedAt'
+        ])
+        && isValidMood(data.activeMood)
+        && data.ghostMode is bool
+        && data.blurShieldAlwaysOn is bool
+        && data.autoExpireZone is bool
+        && data.realMomentAlerts is bool
+        && isOptionalBoundedString(data, 'myZoneId', 80)
+        && data.realMomentCompletedToday is bool
+        && data.promptIndex is int && data.promptIndex >= 0 && data.promptIndex <= 1000
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if isOwner(userId);
+
+      match /friends/{friendId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(friendId) && isValidFriend(incoming());
+        allow update: if isOwner(userId)
+          && isValidFriend(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'handle', 'initials', 'currentMood', 'lastActiveLabel'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /squads/{squadId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(squadId) && isValidSquad(incoming());
+        allow update: if isOwner(userId)
+          && isValidSquad(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'memberIds', 'snappedTodayMemberIds', 'streakDays',
+            'streakExpiresAtMillis', 'freezesRemaining', 'freezeActiveUntilMillis', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) && isValidMessage(incoming());
+        allow update: if isOwner(userId)
+          && isValidMessage(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'opened', 'autoDeleted', 'localAudioPath', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /stories/{storyId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(storyId) && isValidStory(incoming());
+        allow update: if isOwner(userId)
+          && isValidStory(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['viewed', 'updatedAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /capsules/{capsuleId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(capsuleId) && isValidCapsule(incoming());
+        allow update: if isOwner(userId)
+          && isValidCapsule(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['unlocked', 'updatedAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /zones/{zoneId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(zoneId) && isValidZone(incoming());
+        allow update: if isOwner(userId)
+          && isValidZone(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'activeMood', 'friendIds', 'expiresAtMillis', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /prefs/{prefId} {
+        allow get: if isOwner(userId);
+        allow list: if false;
+        allow create: if isOwner(userId) && prefId == 'settings' && isValidPreferences(incoming());
+        allow update: if isOwner(userId)
+          && prefId == 'settings'
+          && isValidPreferences(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'activeMood', 'ghostMode', 'blurShieldAlwaysOn', 'autoExpireZone',
+            'realMomentAlerts', 'myZoneId', 'realMomentCompletedToday',
+            'promptIndex', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && prefId == 'settings';
+      }
+    }
+
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
